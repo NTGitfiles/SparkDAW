@@ -82,6 +82,8 @@ jobs:
           export WAF_NO_PREFORK=1
           export HOME="$(cygpath -u "$GITHUB_WORKSPACE")"
           ./waf configure \
+            --check-c-compiler=gcc \
+            --check-cxx-compiler=g++ \
             --dist-target=mingw \
             --prefix="$(cygpath -u "$GITHUB_WORKSPACE")/build/sparkdaw" \
             --configdir=share \
