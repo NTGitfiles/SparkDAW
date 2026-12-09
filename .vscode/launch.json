@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SparkDAW (CodeLLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/gtk2_ardour/ardour-9.10.0.exe",
+      "cwd": "${workspaceFolder}",
+      "args": [],
+      "env": {
+        "PATH": "${workspaceFolder}\\tools\\msys64\\ucrt64\\bin;${env:PATH}"
+      }
+    }
+  ]
+}

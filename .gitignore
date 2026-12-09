@@ -1,0 +1,24 @@
+# Portable toolchain and downloaded archives (4+ GB, regenerate with bootstrap.ps1)
+/tools/msys64/
+/tools/cache/
+
+# Build outputs and staging installs (regenerate with tools/build.ps1)
+/build/
+/src/build/
+/src/waf3-*/
+/src/gtk2_ardour/build/
+
+# Pristine upstream source is kept as a reference tarball checkout, not committed.
+# The working fork in src/ is the source of truth.
+/reference/
+
+# Local state: contains the GitHub token, git config, appdata, logs and sessions.
+/user_data/
+
+# Generated/editor noise
+*.pyc
+__pycache__/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

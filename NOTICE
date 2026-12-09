@@ -1,0 +1,37 @@
+SparkDAW
+========
+
+A Windows rebrand and UI redesign of Ardour.
+
+Copyright (C) 2006-2026 Paul Davis and the Ardour contributors.
+Modifications Copyright (C) 2026 SparkDAW contributors.
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program (see COPYING).
+
+Upstream source: Ardour 9.10.0, obtained from the Debian source pool as
+ardour_9.10.0+ds.orig.tar.xz. A pristine reference copy is kept in
+reference/ardour/. Build tooling and caches are kept inside tools/.
+
+Modifications (chronological)
+-----------------------------
+2026-12-08  Project planning; acquired upstream source; added portable
+            MSYS2 base toolchain; added rebrand/roadmap documentation.
+2026-12-08  Built the fork on Windows (UCRT64/MinGW). Applied rebrand:
+            GTK About text, executable/wrapper names, I18N_PACKAGE,
+            default color theme (calmdark-sparkdaw.colors), SparkDAW
+            icon/splash. Upstream copyright headers retained.
+2026-12-09  Fixed Windows packaging: Waf installs PROGRAM_NAME icon sizes
+            into the runtime data path; shell wrapper uses PROGRAM_NAME;
+            portable launcher sets required DLL/search paths and restores
+            the environment. Added a user-authored SparkDAW icon master and
+            tools\make-icons.ps1 to generate all sizes and the .ico.
