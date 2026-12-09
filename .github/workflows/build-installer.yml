@@ -98,9 +98,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build/sparkdaw/runtime | Out-Null
-          $msys = $env:MSYS2_ROOT
-          if (-not $msys) { $msys = 'C:\msys64' }
-          $src = Join-Path $msys 'ucrt64\bin'
+          $gcc = (Get-Command gcc -ErrorAction SilentlyContinue).Source
+          if (-not $gcc) { throw 'gcc not found on PATH; setup-msys2 failed' }
+          $src = Split-Path $gcc -Parent
           Write-Host "Staging DLLs from $src"
           Copy-Item (Join-Path $src '*.dll') 'build\sparkdaw\runtime' -Force
           $count = (Get-ChildItem 'build\sparkdaw\runtime' -Filter '*.dll' | Measure-Object).Count
