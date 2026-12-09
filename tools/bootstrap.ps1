@@ -69,7 +69,7 @@ if (-not (Test-Path $Bash)) {
 # --- 2. Build dependencies --------------------------------------------------
 $Packages = @(
     'git', 'unzip', 'make', 'ninja', 'cmake', 'patch', 'python3', 'gettext', 'tar', 'xz',
-    'mingw-w64-ucrt-x86_64-pkgconf',
+    'mingw-w64-ucrt-x86_64-pkgconf', 'mingw-w64-ucrt-x86_64-github-cli',
     'mingw-w64-ucrt-x86_64-{toolchain,boost,boost-libs,glib2,glibmm,libsndfile,curl,' +
         'libarchive,fftw,liblo,taglib,vamp-plugin-sdk,rubberband,aubio,portaudio,' +
         'cairomm,pangomm,jack2,serd,sord,sratom,lilv,lv2,libwebsockets,libusb,' +
