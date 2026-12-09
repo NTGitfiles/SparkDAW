@@ -5,8 +5,8 @@ style "default" = "medium_text"
 {
   #Original values for reference
 
-  GtkTreeView         :: vertical-padding                 = 6
-  GtkTreeView         :: horizontal-padding               = 6
+  GtkTreeView         :: vertical-padding                 = 8
+  GtkTreeView         :: horizontal-padding               = 8
   GtkTreeView         :: even-row-color                   = @bases
   GtkTreeView         :: odd-row-color                    = @bases
   GtkTreeView         :: focus-line-width                 = 0
@@ -15,7 +15,7 @@ style "default" = "medium_text"
 
   GtkWidget           :: focus-line-pattern               = "\001\001"        #                              Dash pattern used to draw the focus indicator.
   GtkWidget           :: focus-line-width                 = 1                 # [               1 ] ( >= 0 ) Width, in pixels, of the focus indicator line.
-  GtkWidget           :: focus-padding                    = 3                 # [               1 ] ( >= 0 ) Width, in pixels, between focus indicator and the widget box.
+  GtkWidget           :: focus-padding                    = 4                 # [               1 ] ( >= 0 ) Width, in pixels, between focus indicator and the widget box.
   GtkWidget           :: interior-focus                   = 1                 # [               1 ] ( bool ) Draw the focus indicator inside widgets.
   GtkWidget           :: scroll-arrow-hlength             = 16                # [              16 ] ( >= 1 ) Length of horizontal scroll arrows.
   GtkWidget           :: scroll-arrow-vlength             = 16                # [              16 ] ( >= 1 ) Length of vertical scroll arrows.
@@ -27,12 +27,12 @@ style "default" = "medium_text"
   GtkDialog           :: content-area-border              = 2                 # [               2 ] ( >= 0 ) Width of border around the main dialog area.
   GtkDialog           :: content-area-spacing             = 0                 # [               0 ] ( >= 0 ) The default spacing used between elements of the content area of the dialog.
 
-  GtkButton           :: default-border = { 4, 4, 4, 4 }
+  GtkButton           :: default-border = { 6, 6, 6, 6 }
   GtkButton           :: default-outside_border = { 0, 0, 0, 0 }
   GtkButton           :: button-relief = GTK_RELIEF_NONE
   GtkButton           :: child-displacement-x             = 1                 # [               0 ]          How far in x direction to move the button when its depressed.
   GtkButton           :: child-displacement-y             = 1                 # [               0 ]          ... y
-  GtkButton           :: default-border                   = { 4, 4, 4, 4 }    #                              Extra space to add for CAN_DEFAULT buttons.
+  GtkButton           :: default-border                   = { 6, 6, 6, 6 }    #                              Extra space to add for CAN_DEFAULT buttons.
   GtkButton           :: displace-focus                   = 0                 # [               0 ] ( bool ) Whether the child_displacement_x/child_displacement_y properties should also affect the focus rectangle.
   GtkButton           :: image-spacing                    = 2                 # [               2 ] ( >= 0 ) Spacing in pixels between the image and label.
 
