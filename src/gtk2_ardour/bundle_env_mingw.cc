@@ -134,12 +134,12 @@ unload_font_at_exception (PEXCEPTION_POINTERS pExceptionInfo)
 void
 load_custom_fonts()
 {
-	if (!find_file (ardour_data_search_path(), "ArdourMono.ttf", ardour_mono_file)) {
-		cerr << _("Cannot find ArdourMono TrueType font") << endl;
+	if (!find_file (ardour_data_search_path(), "JetBrainsMono.ttf", ardour_mono_file)) {
+		cerr << _("Cannot find JetBrains Mono TrueType font") << endl;
 	}
 
-	if (!find_file (ardour_data_search_path(), "ArdourSans.ttf", ardour_sans_file)) {
-		cerr << _("Cannot find ArdourSans TrueType font") << endl;
+	if (!find_file (ardour_data_search_path(), "Inter.ttf", ardour_sans_file)) {
+		cerr << _("Cannot find Inter TrueType font") << endl;
 	}
 
 	if (ardour_mono_file.empty () && ardour_sans_file.empty ()) {
@@ -151,12 +151,12 @@ load_custom_fonts()
 
 		if (!ardour_mono_file.empty () && FcFalse == FcConfigAppFontAddFile(config, reinterpret_cast<const FcChar8*>(ardour_mono_file.c_str()))) {
 			ardour_mono_file.clear ();
-			cerr << _("Cannot load ArdourMono TrueType font.") << endl;
+			cerr << _("Cannot load JetBrains Mono TrueType font.") << endl;
 		}
 
 		if (!ardour_sans_file.empty () && FcFalse == FcConfigAppFontAddFile(config, reinterpret_cast<const FcChar8*>(ardour_sans_file.c_str()))) {
 			ardour_sans_file.clear ();
-			cerr << _("Cannot load ArdourSans TrueType font.") << endl;
+			cerr << _("Cannot load Inter TrueType font.") << endl;
 		}
 
 		if (FcFalse == FcConfigSetCurrent(config)) {
@@ -166,11 +166,11 @@ load_custom_fonts()
 		// pango with win32 backend
 		if (0 == AddFontResource(ardour_mono_file.c_str())) {
 			ardour_mono_file.clear ();
-			cerr << _("Cannot register ArdourMono TrueType font with windows gdi.") << endl;
+			cerr << _("Cannot register JetBrains Mono TrueType font with windows gdi.") << endl;
 		}
 		if (0 == AddFontResource(ardour_sans_file.c_str())) {
 			ardour_sans_file.clear ();
-			cerr << _("Cannot register ArdourSans TrueType font with windows gdi.") << endl;
+			cerr << _("Cannot register Inter TrueType font with windows gdi.") << endl;
 		}
 		atexit (&unload_custom_fonts);
 		SetUnhandledExceptionFilter (unload_font_at_exception);
