@@ -94,6 +94,12 @@ jobs:
           ./waf -j4
           ./waf install
 
+      - name: Stage bundled fonts
+        shell: pwsh
+        run: |
+          Copy-Item 'assets/fonts/Inter.ttf' 'build/sparkdaw/share/ardour9/Inter.ttf' -Force
+          Copy-Item 'assets/fonts/JetBrainsMono.ttf' 'build/sparkdaw/share/ardour9/JetBrainsMono.ttf' -Force
+
       - name: Stage runtime DLLs
         shell: pwsh
         run: |
@@ -120,16 +126,16 @@ jobs:
           if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler not found' }
           "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Compile SparkDAW-v0.3-setup.exe
+      - name: Compile SparkDAW-v0.5-setup.exe
         shell: pwsh
         run: |
-          & $env:ISCC 'installer/SparkDAW-v0.3.iss'
+          & $env:ISCC 'installer/SparkDAW-v0.5.iss'
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
-          Get-ChildItem 'build/SparkDAW-v0.3-setup.exe' | Select-Object Name, Length
+          Get-ChildItem 'build/SparkDAW-v0.5-setup.exe' | Select-Object Name, Length
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SparkDAW-v0.3-setup
-          path: build/SparkDAW-v0.3-setup.exe
+          name: SparkDAW-v0.5-setup
+          path: build/SparkDAW-v0.5-setup.exe
           if-no-files-found: error
