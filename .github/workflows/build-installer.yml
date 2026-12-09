@@ -1,0 +1,123 @@
+name: Build SparkDAW installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 UCRT64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            unzip
+            make
+            ninja
+            cmake
+            patch
+            python3
+            gettext
+            tar
+            xz
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-github-cli
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-boost-libs
+            mingw-w64-ucrt-x86_64-glib2
+            mingw-w64-ucrt-x86_64-glibmm
+            mingw-w64-ucrt-x86_64-libsndfile
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-libarchive
+            mingw-w64-ucrt-x86_64-fftw
+            mingw-w64-ucrt-x86_64-liblo
+            mingw-w64-ucrt-x86_64-taglib
+            mingw-w64-ucrt-x86_64-vamp-plugin-sdk
+            mingw-w64-ucrt-x86_64-rubberband
+            mingw-w64-ucrt-x86_64-aubio
+            mingw-w64-ucrt-x86_64-portaudio
+            mingw-w64-ucrt-x86_64-cairomm
+            mingw-w64-ucrt-x86_64-pangomm
+            mingw-w64-ucrt-x86_64-jack2
+            mingw-w64-ucrt-x86_64-serd
+            mingw-w64-ucrt-x86_64-sord
+            mingw-w64-ucrt-x86_64-sratom
+            mingw-w64-ucrt-x86_64-lilv
+            mingw-w64-ucrt-x86_64-lv2
+            mingw-w64-ucrt-x86_64-libwebsockets
+            mingw-w64-ucrt-x86_64-libusb
+            mingw-w64-ucrt-x86_64-libjpeg-turbo
+            mingw-w64-ucrt-x86_64-lrdf
+
+      - name: Download pinned waf 2.0.26
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force tools/cache | Out-Null
+          Invoke-WebRequest -Uri 'https://waf.io/waf-2.0.26.tar.bz2' -OutFile 'tools/cache/waf-2.0.26.tar.bz2'
+          $hash = (Get-FileHash -Algorithm SHA256 'tools/cache/waf-2.0.26.tar.bz2').Hash.ToLowerInvariant()
+          if ($hash -ne 'c33d19c1bdfae1b078edaef2fab19b1bc734294edd4cc005d4881e9d53ed219c') {
+            throw "waf SHA256 mismatch: $hash"
+          }
+
+      - name: Generate waf entry script
+        shell: msys2 {0}
+        run: |
+          cd "$(cygpath -u "$GITHUB_WORKSPACE")"
+          bash tools/make-waf.sh
+
+      - name: Configure, build and install
+        shell: msys2 {0}
+        run: |
+          cd "$(cygpath -u "$GITHUB_WORKSPACE")/src"
+          export WAF_NO_PREFORK=1
+          export HOME="$(cygpath -u "$GITHUB_WORKSPACE")"
+          ./waf configure \
+            --dist-target=mingw \
+            --prefix="$(cygpath -u "$GITHUB_WORKSPACE")/build/sparkdaw" \
+            --configdir=share \
+            --also-include=/ucrt64/include/raptor2 \
+            --with-backends=jack,dummy,portaudio \
+            --no-dr-mingw --no-execstack --optimize --cxx17 --ptformat \
+            --program-name=SparkDAW
+          ./waf -j4
+          ./waf install
+
+      - name: Stage runtime DLLs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/sparkdaw/runtime | Out-Null
+          Copy-Item 'C:\msys64\ucrt64\bin\*.dll' 'build\sparkdaw\runtime' -Force
+
+      - name: Install Inno Setup 6 if needed
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler not found' }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compile SparkDAW-v0.3-setup.exe
+        shell: pwsh
+        run: |
+          & $env:ISCC 'installer/SparkDAW-v0.3.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+          Get-ChildItem 'build/SparkDAW-v0.3-setup.exe' | Select-Object Name, Length
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SparkDAW-v0.3-setup
+          path: build/SparkDAW-v0.3-setup.exe
+          if-no-files-found: error
