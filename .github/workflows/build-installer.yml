@@ -98,7 +98,17 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build/sparkdaw/runtime | Out-Null
-          Copy-Item 'C:\msys64\ucrt64\bin\*.dll' 'build\sparkdaw\runtime' -Force
+          $msys = $env:MSYS2_ROOT
+          if (-not $msys) { $msys = 'C:\msys64' }
+          $src = Join-Path $msys 'ucrt64\bin'
+          Write-Host "Staging DLLs from $src"
+          Copy-Item (Join-Path $src '*.dll') 'build\sparkdaw\runtime' -Force
+          $count = (Get-ChildItem 'build\sparkdaw\runtime' -Filter '*.dll' | Measure-Object).Count
+          Write-Host "Staged $count DLLs"
+          if ($count -lt 10) { throw "Only $count DLLs staged from $src" }
+          foreach ($n in @('libcairomm-1.0-1.dll','libcurl-4.dll','libcairo-2.dll','libfftw3f-3.dll')) {
+            if (-not (Test-Path (Join-Path 'build\sparkdaw\runtime' $n))) { throw "Missing $n" }
+          }
 
       - name: Install Inno Setup 6 if needed
         shell: pwsh
