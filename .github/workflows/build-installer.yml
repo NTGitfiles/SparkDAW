@@ -1,7 +1,8 @@
-name: Build SparkDAW installer
+﻿name: Build SparkDAW installer
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     tags:
       - 'v*'
@@ -18,6 +19,7 @@ jobs:
         with:
           msystem: UCRT64
           update: true
+          cache: true
           install: >-
             git
             unzip
@@ -27,9 +29,11 @@ jobs:
             patch
             python3
             gettext
+            curl
             tar
             xz
             mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-asiosdk
             mingw-w64-ucrt-x86_64-github-cli
             mingw-w64-ucrt-x86_64-toolchain
             mingw-w64-ucrt-x86_64-boost
@@ -59,15 +63,55 @@ jobs:
             mingw-w64-ucrt-x86_64-libjpeg-turbo
             mingw-w64-ucrt-x86_64-lrdf
 
+      - name: Cache build inputs and waf objects
+        uses: actions/cache@v4
+        with:
+          path: |
+            tools/cache
+            src/build
+          key: sparkdaw-build-${{ hashFiles('src/**/*.cc', 'src/**/*.h', 'src/wscript', 'tools/make-waf.sh') }}
+          restore-keys: sparkdaw-build-
+
+      - name: Build PortAudio with ASIO
+        shell: msys2 {0}
+        run: |
+          set -e
+          WORK="$(cygpath -u "$GITHUB_WORKSPACE")/build/portaudio"
+          mkdir -p "$WORK"
+          cd "$WORK"
+          if [ ! -f portaudio.tar.gz ]; then
+            curl -fL -o portaudio.tar.gz 'https://github.com/PortAudio/portaudio/archive/refs/tags/v19.7.0.tar.gz'
+          fi
+          echo '5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0  portaudio.tar.gz' | sha256sum -c -
+          tar -xzf portaudio.tar.gz
+          SDK=/ucrt64/include/asiosdk
+          if [ ! -d "$SDK" ]; then
+            printf 'ASIO SDK missing at %s\n' "$SDK" >&2
+            exit 1
+          fi
+          cmake -S "$WORK/portaudio-19.7.0" -B "$WORK/build" -G Ninja \
+            -DCMAKE_INSTALL_PREFIX=/ucrt64 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPA_USE_ASIO=ON -DPA_USE_JACK=OFF \
+            -DASIOSDK_ROOT_DIR="$SDK" \
+            -DBUILD_SHARED_LIBS=OFF -DPA_BUILD_SHARED_LIBS=OFF
+          cmake --build "$WORK/build" --target install
+          test -f /ucrt64/include/pa_asio.h
+          printf 'PortAudio built with ASIO SDK at %s\n' "$SDK"
+
       - name: Download pinned waf 2.0.26
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force tools/cache | Out-Null
-          Invoke-WebRequest -Uri 'https://waf.io/waf-2.0.26.tar.bz2' -OutFile 'tools/cache/waf-2.0.26.tar.bz2'
-          $hash = (Get-FileHash -Algorithm SHA256 'tools/cache/waf-2.0.26.tar.bz2').Hash.ToLowerInvariant()
+          $waf = 'tools/cache/waf-2.0.26.tar.bz2'
+          if (-not (Test-Path $waf)) {
+            Invoke-WebRequest -Uri 'https://waf.io/waf-2.0.26.tar.bz2' -OutFile $waf
+          }
+          $hash = (Get-FileHash -Algorithm SHA256 $waf).Hash.ToLowerInvariant()
           if ($hash -ne 'c33d19c1bdfae1b078edaef2fab19b1bc734294edd4cc005d4881e9d53ed219c') {
             throw "waf SHA256 mismatch: $hash"
           }
+          Write-Host "waf archive ready ($hash)"
 
       - name: Generate waf entry script
         shell: msys2 {0}
@@ -126,6 +170,7 @@ jobs:
         with:
           msystem: UCRT64
           update: true
+          cache: true
           install: >-
             mingw-w64-ucrt-x86_64-toolchain
             mingw-w64-ucrt-x86_64-boost-libs
