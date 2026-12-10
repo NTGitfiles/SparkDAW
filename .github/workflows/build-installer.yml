@@ -91,6 +91,7 @@ jobs:
           fi
           cmake -S "$WORK/portaudio-19.7.0" -B "$WORK/build" -G Ninja \
             -DCMAKE_INSTALL_PREFIX=/ucrt64 \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release \
             -DPA_USE_ASIO=ON -DPA_USE_JACK=OFF \
             -DASIOSDK_ROOT_DIR="$SDK" \
