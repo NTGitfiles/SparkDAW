@@ -140,8 +140,8 @@ jobs:
             --prefix="$(cygpath -u "$GITHUB_WORKSPACE")/build/sparkdaw" \
             --configdir=share \
             --also-include=/ucrt64/include/raptor2 \
-            --with-backends=jack,dummy,portaudio \
-            --no-dr-mingw --no-execstack --optimize --cxx17 --ptformat \
+            --with-backends=portaudio,dummy \
+            --no-dr-mingw --no-execstack --cxx17 --ptformat \
             --program-name=SparkDAW
           ./waf -j4
           ./waf install
