@@ -85,10 +85,12 @@ jobs:
           echo '5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0  portaudio.tar.gz' | sha256sum -c -
           tar -xzf portaudio.tar.gz
           SDK=/ucrt64/include/asiosdk
-          if [ ! -d "$SDK" ]; then
+          if [ ! -f "$SDK/common/asio.h" ]; then
             printf 'ASIO SDK missing at %s\n' "$SDK" >&2
             exit 1
           fi
+          # PortAudio's FindASIOSDK.cmake only searches a sibling "as*" folder.
+          cp -r "$SDK" "$WORK/asiosdk"
           cmake -S "$WORK/portaudio-19.7.0" -B "$WORK/build" -G Ninja \
             -DCMAKE_INSTALL_PREFIX=/ucrt64 \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
