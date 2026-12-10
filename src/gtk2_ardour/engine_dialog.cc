@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (C) 2007-2012 Carl Hetherington <carl@carlh.net>
  * Copyright (C) 2007-2017 Paul Davis <paul@linuxaudiosystems.com>
  * Copyright (C) 2008-2012 David Robillard <d@drobilla.net>
@@ -25,7 +25,11 @@
 #include <cmath>
 #include <exception>
 #include <map>
+#include <sstream>
 #include <vector>
+#ifdef PLATFORM_WINDOWS
+#include <mmsystem.h>
+#endif
 
 #include "pbd/error.h"
 #include "pbd/failed_constructor.h"
@@ -62,6 +66,24 @@
 #include "splash.h"
 #include "ui_config.h"
 #include "utils.h"
+
+#ifdef PLATFORM_WINDOWS
+static std::string
+windows_midi_support_text ()
+{
+	std::ostringstream out;
+	const UINT count = midiInGetNumDevs ();
+	out << _("WinMM/MME MIDI inputs detected: ") << count << "\n\n";
+	for (UINT i = 0; i < count; ++i) {
+		MIDIINCAPS caps;
+		if (midiInGetDevCaps (i, &caps, sizeof (caps)) == MMSYSERR_NOERROR) {
+			out << "  - " << caps.szPname << "\n";
+		}
+	}
+	out << _("\nWindows MIDI Services (MIDI 2.0) endpoints are managed by Windows and may not be visible to the legacy WinMM/MME backend used by SparkDAW v0.5. Select PortAudio as the audio backend and choose a MIDI 1.0/legacy input above. If your controller is missing, enable its legacy MIDI driver in Windows.");
+	return out.str ();
+}
+#endif
 
 using namespace std;
 using namespace Gtk;
@@ -268,6 +290,23 @@ EngineControl::EngineControl ()
 	lm_vbox.pack_start (lm_table, false, false);
 
 	midi_back_button.signal_clicked ().connect (sigc::bind (sigc::mem_fun (notebook, &Gtk::Notebook::set_current_page), 0));
+
+#ifdef PLATFORM_WINDOWS
+	{
+		Gtk::VBox* midi2_vbox = manage (new Gtk::VBox);
+		midi2_vbox->set_border_width (12);
+		Gtk::Label* midi2_title = manage (new Gtk::Label);
+		midi2_title->set_alignment (ALIGN_START, ALIGN_START);
+		midi2_title->set_markup (_("<b>Windows MIDI Services / MIDI 2.0</b>"));
+		Gtk::Label* midi2_info = manage (new Gtk::Label);
+		midi2_info->set_alignment (ALIGN_START, ALIGN_START);
+		midi2_info->set_line_wrap (true);
+		midi2_info->set_text (windows_midi_support_text ());
+		midi2_vbox->pack_start (*midi2_title, false, false);
+		midi2_vbox->pack_start (*midi2_info, false, false);
+		notebook.pages ().push_back (TabElem (*midi2_vbox, _("MIDI 2.0")));
+	}
+#endif
 
 	/* pack it all up */
 
