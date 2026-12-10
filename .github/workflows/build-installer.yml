@@ -7,7 +7,7 @@ on:
       - 'v*'
 
 jobs:
-  build-installer:
+  build:
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -97,24 +97,103 @@ jobs:
       - name: Stage bundled fonts
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force 'build/sparkdaw/share/ardour9' | Out-Null
           Copy-Item 'assets/fonts/Inter.ttf' 'build/sparkdaw/share/ardour9/Inter.ttf' -Force
           Copy-Item 'assets/fonts/JetBrainsMono.ttf' 'build/sparkdaw/share/ardour9/JetBrainsMono.ttf' -Force
 
-      - name: Stage runtime DLLs
-        shell: pwsh
+      - name: Upload installed application tree
+        uses: actions/upload-artifact@v4
+        with:
+          name: sparkdaw-installed
+          path: build/sparkdaw
+          if-no-files-found: error
+
+  stage-runtime:
+    runs-on: windows-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download installed application tree
+        uses: actions/download-artifact@v4
+        with:
+          name: sparkdaw-installed
+          path: build/sparkdaw
+
+      - name: Set up MSYS2 UCRT64 runtime dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-boost-libs
+            mingw-w64-ucrt-x86_64-glib2
+            mingw-w64-ucrt-x86_64-glibmm
+            mingw-w64-ucrt-x86_64-libsndfile
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-libarchive
+            mingw-w64-ucrt-x86_64-fftw
+            mingw-w64-ucrt-x86_64-liblo
+            mingw-w64-ucrt-x86_64-taglib
+            mingw-w64-ucrt-x86_64-vamp-plugin-sdk
+            mingw-w64-ucrt-x86_64-rubberband
+            mingw-w64-ucrt-x86_64-aubio
+            mingw-w64-ucrt-x86_64-portaudio
+            mingw-w64-ucrt-x86_64-cairomm
+            mingw-w64-ucrt-x86_64-pangomm
+            mingw-w64-ucrt-x86_64-jack2
+            mingw-w64-ucrt-x86_64-serd
+            mingw-w64-ucrt-x86_64-sord
+            mingw-w64-ucrt-x86_64-sratom
+            mingw-w64-ucrt-x86_64-lilv
+            mingw-w64-ucrt-x86_64-lv2
+            mingw-w64-ucrt-x86_64-libwebsockets
+            mingw-w64-ucrt-x86_64-libusb
+            mingw-w64-ucrt-x86_64-libjpeg-turbo
+            mingw-w64-ucrt-x86_64-lrdf
+
+      - name: Stage UCRT64 runtime DLLs
+        shell: msys2 {0}
         run: |
-          New-Item -ItemType Directory -Force build/sparkdaw/runtime | Out-Null
-          $gcc = (Get-Command gcc -ErrorAction SilentlyContinue).Source
-          if (-not $gcc) { throw 'gcc not found on PATH; setup-msys2 failed' }
-          $src = Split-Path $gcc -Parent
-          Write-Host "Staging DLLs from $src"
-          Copy-Item (Join-Path $src '*.dll') 'build\sparkdaw\runtime' -Force
-          $count = (Get-ChildItem 'build\sparkdaw\runtime' -Filter '*.dll' | Measure-Object).Count
-          Write-Host "Staged $count DLLs"
-          if ($count -lt 10) { throw "Only $count DLLs staged from $src" }
-          foreach ($n in @('libcairomm-1.0-1.dll','libcurl-4.dll','libcairo-2.dll','libfftw3f-3.dll')) {
-            if (-not (Test-Path (Join-Path 'build\sparkdaw\runtime' $n))) { throw "Missing $n" }
-          }
+          cd "$(cygpath -u "$GITHUB_WORKSPACE")"
+          mkdir -p build/sparkdaw/runtime
+          shopt -s nullglob
+          dlls=(/ucrt64/bin/*.dll)
+          if (( ${#dlls[@]} < 10 )); then
+            printf 'Expected at least 10 UCRT64 DLLs, found %s in /ucrt64/bin\n' "${#dlls[@]}" >&2
+            exit 1
+          fi
+          cp -f "${dlls[@]}" build/sparkdaw/runtime/
+          printf 'Staged %s DLLs from /ucrt64/bin\n' "${#dlls[@]}"
+
+          for dll in libcairomm-1.0-1.dll libcurl-4.dll libcairo-2.dll libfftw3f-3.dll; do
+            if [[ ! -f "build/sparkdaw/runtime/$dll" ]]; then
+              printf 'Missing expected runtime DLL: %s\n' "$dll" >&2
+              exit 1
+            fi
+          done
+
+      - name: Upload runtime-staged application tree
+        uses: actions/upload-artifact@v4
+        with:
+          name: sparkdaw-runtime-staged
+          path: build/sparkdaw
+          if-no-files-found: error
+
+  installer:
+    runs-on: windows-latest
+    needs: stage-runtime
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download runtime-staged application tree
+        uses: actions/download-artifact@v4
+        with:
+          name: sparkdaw-runtime-staged
+          path: build/sparkdaw
 
       - name: Install Inno Setup 6 if needed
         shell: pwsh
