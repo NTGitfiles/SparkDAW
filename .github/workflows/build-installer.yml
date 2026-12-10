@@ -96,6 +96,7 @@ jobs:
           grep -A3 'ASIOSDK_FOUND TRUE' "$WORK/portaudio-19.7.0/CMakeLists.txt"
           cmake -S "$WORK/portaudio-19.7.0" -B "$WORK/build" -G Ninja \
             -DCMAKE_INSTALL_PREFIX=/ucrt64 \
+            -DWIN32=TRUE \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release \
             -DPA_USE_ASIO=ON -DPA_USE_JACK=OFF \
