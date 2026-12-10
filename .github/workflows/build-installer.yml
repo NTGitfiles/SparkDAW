@@ -91,6 +91,9 @@ jobs:
           fi
           # PortAudio's FindASIOSDK.cmake only searches a sibling "as*" folder.
           cp -r "$SDK" "$WORK/asiosdk"
+          # Force ASIO instead of relying on FindASIOSDK's sibling-folder heuristic.
+          sed -i 's|  FIND_PACKAGE(ASIOSDK)|  SET(ASIOSDK_ROOT_DIR "/ucrt64/include/asiosdk")\n  SET(ASIOSDK_FOUND TRUE)|' "$WORK/portaudio-19.7.0/CMakeLists.txt"
+          grep -A3 'ASIOSDK_FOUND TRUE' "$WORK/portaudio-19.7.0/CMakeLists.txt"
           cmake -S "$WORK/portaudio-19.7.0" -B "$WORK/build" -G Ninja \
             -DCMAKE_INSTALL_PREFIX=/ucrt64 \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
