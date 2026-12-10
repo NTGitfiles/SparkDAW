@@ -100,6 +100,7 @@ jobs:
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release \
             -DPA_USE_ASIO=ON -DPA_USE_JACK=OFF \
+            -DPA_USE_DS=OFF -DPA_USE_WDMKS=OFF \
             -DASIOSDK_ROOT_DIR="$SDK" \
             -DBUILD_SHARED_LIBS=OFF -DPA_BUILD_SHARED_LIBS=OFF
           cmake --build "$WORK/build" --target install
