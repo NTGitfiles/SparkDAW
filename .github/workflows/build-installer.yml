@@ -64,7 +64,7 @@ jobs:
             mingw-w64-ucrt-x86_64-lrdf
 
       - name: Cache build inputs and waf objects
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: |
             tools/cache
