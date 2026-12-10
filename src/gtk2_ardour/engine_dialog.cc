@@ -28,6 +28,7 @@
 #include <sstream>
 #include <vector>
 #ifdef PLATFORM_WINDOWS
+#include <windows.h>
 #include <mmsystem.h>
 #endif
 
