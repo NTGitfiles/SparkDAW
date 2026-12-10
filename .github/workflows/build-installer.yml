@@ -11,10 +11,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
 
       - name: Set up MSYS2 UCRT64
-        uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@a0042e6bd63ad3a15cc541e6ba09666d51452efc
         with:
           msystem: UCRT64
           update: true
@@ -102,7 +102,7 @@ jobs:
           Copy-Item 'assets/fonts/JetBrainsMono.ttf' 'build/sparkdaw/share/ardour9/JetBrainsMono.ttf' -Force
 
       - name: Upload installed application tree
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: sparkdaw-installed
           path: build/sparkdaw
@@ -113,16 +113,16 @@ jobs:
     needs: build
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
 
       - name: Download installed application tree
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: sparkdaw-installed
           path: build/sparkdaw
 
       - name: Set up MSYS2 UCRT64 runtime dependencies
-        uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@a0042e6bd63ad3a15cc541e6ba09666d51452efc
         with:
           msystem: UCRT64
           update: true
@@ -176,7 +176,7 @@ jobs:
           done
 
       - name: Upload runtime-staged application tree
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: sparkdaw-runtime-staged
           path: build/sparkdaw
@@ -187,10 +187,10 @@ jobs:
     needs: stage-runtime
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
 
       - name: Download runtime-staged application tree
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: sparkdaw-runtime-staged
           path: build/sparkdaw
@@ -213,7 +213,7 @@ jobs:
           Get-ChildItem 'build/SparkDAW-v0.5-setup.exe' | Select-Object Name, Length
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: SparkDAW-v0.5-setup
           path: build/SparkDAW-v0.5-setup.exe
