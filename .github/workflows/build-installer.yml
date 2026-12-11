@@ -33,6 +33,7 @@ jobs:
             tar
             xz
             mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-ccache
             mingw-w64-ucrt-x86_64-asiosdk
             mingw-w64-ucrt-x86_64-github-cli
             mingw-w64-ucrt-x86_64-toolchain
@@ -71,6 +72,23 @@ jobs:
             src/build
           key: sparkdaw-build-${{ hashFiles('src/**/*.cc', 'src/**/*.h', 'src/wscript', 'tools/make-waf.sh') }}
           restore-keys: sparkdaw-build-
+
+      - name: Cache ccache results
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: .ccache
+          key: sparkdaw-ccache-${{ hashFiles('src/**/*.cc', 'src/**/*.h', 'src/wscript') }}
+          restore-keys: sparkdaw-ccache-
+
+      - name: Enable ccache shim for Waf
+        shell: msys2 {0}
+        run: |
+          SHIM="$(cygpath -u "$GITHUB_WORKSPACE")/build/ccache-shim"
+          mkdir -p "$SHIM"
+          cp /ucrt64/bin/ccache.exe "$SHIM/gcc.exe"
+          cp /ucrt64/bin/ccache.exe "$SHIM/g++.exe"
+          cygpath -w "$SHIM" >> "$GITHUB_PATH"
+          echo "CCACHE_DIR=$(cygpath -w "$(cygpath -u "$GITHUB_WORKSPACE")/.ccache")" >> "$GITHUB_ENV"
 
       - name: Build PortAudio with ASIO
         shell: msys2 {0}
