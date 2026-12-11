@@ -1,4 +1,4 @@
-; SparkDAW installer - Inno Setup 6
+﻿; SparkDAW installer - Inno Setup 6
 ; Per-user install, no admin rights required.
 
 [Setup]
@@ -11,7 +11,7 @@ DefaultGroupName=SparkDAW
 OutputDir=..\build
 OutputBaseFilename=SparkDAW-v0.5-setup
 SetupIconFile=..\src\gtk2_ardour\icons\SparkDAW.ico
-UninstallDisplayIcon={app}\lib\ardour9\sparkdaw-9.10.0.exe
+UninstallDisplayIcon={app}\lib\sparkdaw9\sparkdaw-9.10.0.exe
 Compression=lzma2/max
 SolidCompression=yes
 PrivilegesRequired=lowest
@@ -23,8 +23,8 @@ Source: "..\build\sparkdaw\*"; DestDir: "{app}"; Flags: ignoreversion recursesub
 Source: "SparkDAW.cmd"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\SparkDAW"; Filename: "{app}\SparkDAW.cmd"; IconFilename: "{app}\lib\ardour9\sparkdaw-9.10.0.exe"
-Name: "{userdesktop}\SparkDAW"; Filename: "{app}\SparkDAW.cmd"; IconFilename: "{app}\lib\ardour9\sparkdaw-9.10.0.exe"
+Name: "{group}\SparkDAW"; Filename: "{app}\SparkDAW.cmd"; IconFilename: "{app}\lib\sparkdaw9\sparkdaw-9.10.0.exe"
+Name: "{userdesktop}\SparkDAW"; Filename: "{app}\SparkDAW.cmd"; IconFilename: "{app}\lib\sparkdaw9\sparkdaw-9.10.0.exe"
 
 [Run]
 Filename: "{app}\SparkDAW.cmd"; Description: "Launch SparkDAW"; Flags: nowait postinstall skipifsilent
