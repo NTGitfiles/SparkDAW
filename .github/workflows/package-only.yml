@@ -1,0 +1,45 @@
+name: Package SparkDAW installer only
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build SparkDAW installer"]
+    types: [completed]
+
+jobs:
+  package-only:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+
+      - name: Download runtime-staged application tree
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $id = '${{ github.event.workflow_run.id }}'
+          if (-not $id) { throw 'No source run id' }
+          gh run download $id -R ${{ github.repository }} -n 'sparkdaw-runtime-staged' -D .
+
+      - name: Install Inno Setup 6 if needed
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler not found' }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compile setup
+        shell: pwsh
+        run: |
+          & $env:ISCC 'installer/SparkDAW-v0.5.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: SparkDAW-v0.5-setup
+          path: build/SparkDAW-v0.5-setup.exe
+          if-no-files-found: error
