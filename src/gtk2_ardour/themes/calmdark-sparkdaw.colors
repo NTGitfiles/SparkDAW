@@ -1,14 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <Ardour theme-name="SparkDAW Calm Dark">
   <Colors>
-    <Color name="alert:blue" value="7aa2c0ff"/>
-    <Color name="alert:cyan" value="6998b5ff"/>
+    <Color name="alert:blue" value="3e8fd6ff"/>
+    <Color name="alert:cyan" value="5a9fd8ff"/>
     <Color name="alert:green" value="6f9c7aff"/>
     <Color name="alert:greenish" value="5d7a6aff"/>
     <Color name="alert:orange" value="a98f6aff"/>
     <Color name="alert:red" value="a96b6bff"/>
     <Color name="alert:ruddy" value="3a4048ff"/>
-    <Color name="alert:yellow" value="5da3c1ff"/>
+    <Color name="alert:yellow" value="2f6fa8ff"/>
     <Color name="meter color0" value="3f6b57ff"/>
     <Color name="meter color1" value="4c7d63ff"/>
     <Color name="meter color2" value="5a8f70ff"/>
@@ -31,26 +31,26 @@
     <Color name="neutral:foreground2" value="8b939dff"/>  <!--marker track-->
     <Color name="neutral:foregroundest" value="d6dbe2ff"/>  <!--grid line major-->
     <Color name="neutral:midground" value="5a626cff"/>  <!--grid line minor-->
-    <Color name="pianoroll: insensitive bender line" value="7aa2c060"/>
+    <Color name="pianoroll: insensitive bender line" value="3e8fd660"/>
     <Color name="pianoroll: insensitive expression line" value="8b939d60"/>
-    <Color name="pianoroll: insensitive modulation line" value="7aa2c060"/>
+    <Color name="pianoroll: insensitive modulation line" value="3e8fd660"/>
     <Color name="pianoroll: insensitive pressure line" value="8b939d60"/>
-    <Color name="pianoroll: user1 line" value="7aa2c060"/>
+    <Color name="pianoroll: user1 line" value="3e8fd660"/>
     <Color name="pianoroll: user2 line" value="8b939d60"/>
     <Color name="pianoroll: user3 line" value="a96b6b50"/>
-    <Color name="pianoroll: velocity" value="7aa2c0ff"/>
+    <Color name="pianoroll: velocity" value="3e8fd6ff"/>
     <Color name="theme:bg" value="1c1f24ff"/>  <!--gtk_background-->
     <Color name="theme:bg1" value="22262dff"/>  <!--gtk_audio_track-->
     <Color name="theme:bg2" value="181b20ff"/>  <!--ruler base-->
-    <Color name="theme:contrasting" value="7aa2c0ff"/>  <!--play head-->
-    <Color name="theme:contrasting alt" value="5da3c1ff"/>  <!--delta clock , clock edit-->
+    <Color name="theme:contrasting" value="3e8fd6ff"/>  <!--play head-->
+    <Color name="theme:contrasting alt" value="2f6fa8ff"/>  <!--delta clock , clock edit-->
     <Color name="theme:contrasting clock" value="8b939dff"/>  <!--clock: text-->
-    <Color name="theme:contrasting less" value="5da3c1ff"/>
-    <Color name="theme:contrasting selection" value="5da3c1ff"/>  <!--gtk_bg_selected-->
+    <Color name="theme:contrasting less" value="2f6fa8ff"/>
+    <Color name="theme:contrasting selection" value="2f6fa8ff"/>  <!--gtk_bg_selected-->
     <Color name="widget:bg" value="2b3138ff"/>    <!--generic button-->
-    <Color name="widget:blue" value="3c5263ff"/>  <!--processor fader: fill-->
+    <Color name="widget:blue" value="24547fff"/>  <!--processor fader: fill-->
     <Color name="widget:blue darker" value="22262dff"/>  <!--gtk_audio_bus-->
-    <Color name="widget:blue lighter" value="5da3c1ff"/>  <!--processor fader: fill-->
+    <Color name="widget:blue lighter" value="2f6fa8ff"/>  <!--processor fader: fill-->
     <Color name="widget:gray" value="5a626cff"/>  <!--gtk_processor fader-->
     <Color name="widget:green" value="4f6d5dff"/>  <!--gtk processor postfader,  gtk_midi_track-->
     <Color name="widget:green darker" value="2b3138ff"/>  <!--midi track base-->
