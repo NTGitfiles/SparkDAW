@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Launch the installed SparkDAW with a portable, process-local environment.
 
@@ -16,8 +16,8 @@ $ErrorActionPreference = 'Stop'
 $Root    = Split-Path -Parent $PSScriptRoot
 $MsysDir = Join-Path $Root 'tools\msys64'
 $Prefix  = Join-Path $Root "build\$Stage"
-$DataDir = Join-Path $Prefix 'share\ardour9'
-$DllDir  = Join-Path $Prefix 'lib\ardour9'
+$DataDir = Join-Path $Prefix 'share\sparkdaw9'
+$DllDir  = Join-Path $Prefix 'lib\sparkdaw9'
 $VampDir = Join-Path $DllDir 'vamp'
 
 # The installed GUI lives under lib/<product>/; older builds may still have
