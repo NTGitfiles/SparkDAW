@@ -1,4 +1,4 @@
-﻿name: Build SparkDAW installer
+name: Build SparkDAW installer
 
 on:
   workflow_dispatch:
@@ -8,7 +8,8 @@ on:
       - 'v*'
 
 jobs:
-  build:
+  build-app:
+    name: 1. Build application
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -107,11 +108,8 @@ jobs:
             printf 'ASIO SDK missing at %s\n' "$SDK" >&2
             exit 1
           fi
-          # PortAudio's FindASIOSDK.cmake only searches a sibling "as*" folder.
           cp -r "$SDK" "$WORK/asiosdk"
-          # Force ASIO instead of relying on FindASIOSDK's sibling-folder heuristic.
           sed -i 's|  FIND_PACKAGE(ASIOSDK)|  SET(ASIOSDK_ROOT_DIR "/ucrt64/include/asiosdk")\n  SET(ASIOSDK_FOUND TRUE)|' "$WORK/portaudio-19.7.0/CMakeLists.txt"
-          grep -A3 'ASIOSDK_FOUND TRUE' "$WORK/portaudio-19.7.0/CMakeLists.txt"
           cmake -S "$WORK/portaudio-19.7.0" -B "$WORK/build" -G Ninja \
             -DCMAKE_INSTALL_PREFIX=/ucrt64 \
             -DWIN32=TRUE \
@@ -119,11 +117,9 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DPA_USE_ASIO=ON -DPA_USE_JACK=OFF \
             -DPA_USE_DS=OFF -DPA_USE_WDMKS=OFF \
-            -DASIOSDK_ROOT_DIR="$SDK" \
             -DBUILD_SHARED_LIBS=OFF -DPA_BUILD_SHARED_LIBS=OFF
           cmake --build "$WORK/build" --target install
           test -f /ucrt64/include/pa_asio.h
-          printf 'PortAudio built with ASIO SDK at %s\n' "$SDK"
 
       - name: Download pinned waf 2.0.26
         shell: pwsh
@@ -137,7 +133,6 @@ jobs:
           if ($hash -ne 'c33d19c1bdfae1b078edaef2fab19b1bc734294edd4cc005d4881e9d53ed219c') {
             throw "waf SHA256 mismatch: $hash"
           }
-          Write-Host "waf archive ready ($hash)"
 
       - name: Generate waf entry script
         shell: msys2 {0}
@@ -164,13 +159,6 @@ jobs:
           ./waf -j4
           ./waf install
 
-      - name: Stage bundled fonts
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force 'build/sparkdaw/share/ardour9' | Out-Null
-          Copy-Item 'assets/fonts/Inter.ttf' 'build/sparkdaw/share/ardour9/Inter.ttf' -Force
-          Copy-Item 'assets/fonts/JetBrainsMono.ttf' 'build/sparkdaw/share/ardour9/JetBrainsMono.ttf' -Force
-
       - name: Upload installed application tree
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -178,9 +166,10 @@ jobs:
           path: build/sparkdaw
           if-no-files-found: error
 
-  stage-runtime:
+  stage-fonts:
+    name: 2. Stage bundled fonts
     runs-on: windows-latest
-    needs: build
+    needs: build-app
     steps:
       - name: Checkout
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
@@ -189,6 +178,34 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: sparkdaw-installed
+          path: build/sparkdaw
+
+      - name: Stage bundled fonts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force 'build/sparkdaw/share/ardour9' | Out-Null
+          Copy-Item 'assets/fonts/Inter.ttf' 'build/sparkdaw/share/ardour9/Inter.ttf' -Force
+          Copy-Item 'assets/fonts/JetBrainsMono.ttf' 'build/sparkdaw/share/ardour9/JetBrainsMono.ttf' -Force
+
+      - name: Upload font-staged application tree
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sparkdaw-font-staged
+          path: build/sparkdaw
+          if-no-files-found: error
+
+  stage-runtime:
+    name: 3. Stage runtime DLLs and prune
+    runs-on: windows-latest
+    needs: stage-fonts
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+
+      - name: Download font-staged application tree
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: sparkdaw-font-staged
           path: build/sparkdaw
 
       - name: Set up MSYS2 UCRT64 runtime dependencies
@@ -238,7 +255,6 @@ jobs:
           fi
           cp -f "${dlls[@]}" build/sparkdaw/runtime/
           printf 'Staged %s DLLs from /ucrt64/bin\n' "${#dlls[@]}"
-
           for dll in libcairomm-1.0-1.dll libcurl-4.dll libcairo-2.dll libfftw3f-3.dll; do
             if [[ ! -f "build/sparkdaw/runtime/$dll" ]]; then
               printf 'Missing expected runtime DLL: %s\n' "$dll" >&2
@@ -262,6 +278,7 @@ jobs:
           if-no-files-found: error
 
   installer:
+    name: 4. Compile installer
     runs-on: windows-latest
     needs: stage-runtime
     steps:
@@ -278,9 +295,7 @@ jobs:
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup -y --no-progress
-          }
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
           if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler not found' }
           "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append
 
@@ -289,7 +304,6 @@ jobs:
         run: |
           & $env:ISCC 'installer/SparkDAW-v0.5.iss'
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
-          Get-ChildItem 'build/SparkDAW-v0.5-setup.exe' | Select-Object Name, Length
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
