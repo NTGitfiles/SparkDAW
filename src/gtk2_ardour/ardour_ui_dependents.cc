@@ -295,7 +295,6 @@ ARDOUR_UI::setup_windows ()
 
 	rc_option_editor->add_to_notebook (_tabs);
 	/* SparkDAW: mixer is docked below the editor, not a notebook tab. */
-	mixer->set_default_tabbed (false);
 	editor->add_to_notebook (_tabs);
 	recorder->add_to_notebook (_tabs);
 	trigger_page->add_to_notebook (_tabs);
