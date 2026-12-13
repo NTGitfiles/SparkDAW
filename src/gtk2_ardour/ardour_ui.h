@@ -450,7 +450,7 @@ private:
 	Gtk::Window   _main_window;
 	Gtkmm2ext::VisibilityTracker* main_window_visibility;
 	Gtk::VBox      main_vpacker;
-	Gtk::VPaned    main_dock;
+	Gtk::VBox      main_dock;
 	Gtk::HBox      status_bar_hpacker;
 	Gtk::Notebook _tabs;
 	PublicEditor*  editor;
