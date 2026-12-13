@@ -105,7 +105,7 @@
 #include "luawindow.h"
 #include "plugin_dspload_window.h"
 #include "plugin_manager_ui.h"
-#include <gtkmm/paned.h>
+#include <ytkmm/paned.h>
 
 #include "rc_option_editor.h"
 #include "route_dialogs.h"
