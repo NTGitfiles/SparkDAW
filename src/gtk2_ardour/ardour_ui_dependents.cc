@@ -314,9 +314,8 @@ ARDOUR_UI::setup_windows ()
 
 	/* SparkDAW Cubase-style layout: editor above, mixer dock below. */
 	main_dock.set_border_width (0);
-	main_dock.pack1 (_tabs, true, false);
-	main_dock.pack2 (mixer->contents (), true, false);
-	main_dock.set_position (600);
+	main_dock.pack_start (_tabs, true, true);
+	main_dock.pack_start (mixer->contents (), true, true);
 	main_vpacker.pack_start (main_dock, true, true);
 
 	setup_transport();
