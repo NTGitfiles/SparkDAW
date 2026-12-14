@@ -115,3 +115,5 @@ A bundled, local-only OpenCode agent will be startable from inside SparkDAW:
 - everything stays inside the SparkDAW folder; no registry, no system PATH
 
 This comes after the V1 GitHub OTA updater, once the app shell is stable.
+
+Goal: agent-driven creation in the style of Rheo / Splice Create - describe a musical idea in plain language and let the in-app agent build it through MCP (tempo, tracks, notes, synth, mixer), instead of clicking through menus.
