@@ -118,4 +118,4 @@ This comes after the V1 GitHub OTA updater, once the app shell is stable.
 
 Goal: agent-driven creation in the style of Rheo / Splice Create - describe a musical idea in plain language and let the in-app agent build it through MCP (tempo, tracks, notes, synth, mixer), instead of clicking through menus.
 
-Also planned: a **Teach / Point mode**. The user points at a control or performs a short action in the app and tells the agent what it means; SparkDAW records the widget/action and saves a reusable recipe under user_data/agent/recipes/. The agent can then replay that recipe through MCP. This lets the user teach workflows instead of relying on hardcoded assumptions.
+Also planned: a **Guided Coach / Walkthrough mode**. The agent looks up the relevant SparkDAW workflow or docs, then shows the user what to do step by step: it highlights the actual control, gives a short instruction, waits for the user to perform it, and moves on. It can also demonstrate the step directly through MCP when appropriate. The user does not have to teach the agent; the agent teaches the user.
