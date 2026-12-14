@@ -100,3 +100,18 @@ invocation, otherwise PowerShell aborts on waf's harmless stderr warnings.
 
 Docking/multi-workspace, video, Lua scripting, control surfaces, timecode sync,
 VCA groups, theme editor, multi-session, touch, Ardour project import.
+
+## V1 — OpenCode agent + MCP (planned)
+
+A bundled, local-only OpenCode agent will be startable from inside SparkDAW:
+
+- in-app command: **Tools → Start OpenCode Agent**
+- it runs the bundled `opencode` binary, then starts the local service
+  (`opencode service start`) bound to localhost only
+- a SparkDAW MCP server exposes small, safe tools to that agent:
+  `sparkdaw_status`, `transport_play/stop/record`, `list_tracks`,
+  `add_midi_track`, `insert_notes`, `set_tempo`, `set_fader`, `set_pan`,
+  `mute/solo`, `save_session`, `open_session`
+- everything stays inside the SparkDAW folder; no registry, no system PATH
+
+This comes after the V1 GitHub OTA updater, once the app shell is stable.
