@@ -105,6 +105,8 @@
 #include "luawindow.h"
 #include "plugin_dspload_window.h"
 #include "plugin_manager_ui.h"
+#include <ytkmm/paned.h>
+
 #include "rc_option_editor.h"
 #include "route_dialogs.h"
 #include "route_params_ui.h"
@@ -448,6 +450,7 @@ private:
 	Gtk::Window   _main_window;
 	Gtkmm2ext::VisibilityTracker* main_window_visibility;
 	Gtk::VBox      main_vpacker;
+	Gtk::VBox      main_dock;
 	Gtk::HBox      status_bar_hpacker;
 	Gtk::Notebook _tabs;
 	PublicEditor*  editor;

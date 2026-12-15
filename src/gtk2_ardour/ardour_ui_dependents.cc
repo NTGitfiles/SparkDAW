@@ -294,7 +294,7 @@ ARDOUR_UI::setup_windows ()
 	/* order of addition affects order seen in initial window display */
 
 	rc_option_editor->add_to_notebook (_tabs);
-	mixer->add_to_notebook (_tabs);
+	/* SparkDAW: mixer is docked below the editor, not a notebook tab. */
 	editor->add_to_notebook (_tabs);
 	recorder->add_to_notebook (_tabs);
 	trigger_page->add_to_notebook (_tabs);
@@ -310,7 +310,12 @@ ARDOUR_UI::setup_windows ()
 	/* now add the transport sample to the top of main window */
 
 	main_vpacker.pack_start ( *spacer, false, false);
-	main_vpacker.pack_start (_tabs, true, true);
+
+	/* SparkDAW Cubase-style layout: editor above, mixer dock below. */
+	main_dock.set_border_width (0);
+	main_dock.pack_start (_tabs, true, true);
+	main_dock.pack_start (mixer->contents (), true, true);
+	main_vpacker.pack_start (main_dock, true, true);
 
 	setup_transport();
 	build_menu_bar ();

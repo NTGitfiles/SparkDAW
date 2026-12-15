@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (C) 2012-2019 Paul Davis <paul@linuxaudiosystems.com>
  * Copyright (C) 2014-2018 Ben Loftis <ben@harrisonconsoles.com>
  * Copyright (C) 2015-2019 Robin Gareus <robin@gareus.org>
@@ -26,7 +26,7 @@ UI_CONFIG_VARIABLE (std::string, color_file, "color-file", "calmdark")
 UI_CONFIG_VARIABLE (bool, flat_buttons, "flat-buttons", true)
 UI_CONFIG_VARIABLE (bool, boxy_buttons, "boxy-buttons", false)
 UI_CONFIG_VARIABLE (bool, blink_rec_arm, "blink-rec-arm", false)
-UI_CONFIG_VARIABLE (bool, blink_alert_indicators, "blink-alert-indicators", true)
+UI_CONFIG_VARIABLE (bool, blink_alert_indicators, "blink-alert-indicators", false)
 UI_CONFIG_VARIABLE (float, waveform_gradient_depth, "waveform-gradient-depth", 0)
 UI_CONFIG_VARIABLE (float, timeline_item_gradient_depth, "timeline-item-gradient-depth", 0)
 UI_CONFIG_VARIABLE (bool, all_floating_windows_are_dialogs, "all-floating-windows-are-dialogs", false)
@@ -75,7 +75,7 @@ UI_CONFIG_VARIABLE (bool, use_mouse_position_as_zoom_focus_on_scroll, "use-mouse
 UI_CONFIG_VARIABLE (bool, use_time_rulers_to_zoom_with_vertical_drag, "use-time-rulers-to-zoom-with-vertical-drag", false)
 UI_CONFIG_VARIABLE (bool, preview_video_frame_on_drag, "preview-video-frame-on-drag", true)
 UI_CONFIG_VARIABLE (bool, use_double_click_to_zoom_to_selection, "use-double-click-to-zoom-to-selection", false)
-UI_CONFIG_VARIABLE (bool, widget_prelight, "widget-prelight", true)
+UI_CONFIG_VARIABLE (bool, widget_prelight, "widget-prelight", false)
 UI_CONFIG_VARIABLE (bool, use_tooltips, "use-tooltips", true)
 UI_CONFIG_VARIABLE (bool, render_plus_hints, "render-plus-hints", true)
 UI_CONFIG_VARIABLE (std::string, mixer_strip_visibility, "mixer-element-visibility", "Input,PhaseInvert,RecMon,SoloIsoLock,Output,Comments")
@@ -87,7 +87,7 @@ UI_CONFIG_VARIABLE (bool, show_name_highlight, "show-name-highlight", false)
 UI_CONFIG_VARIABLE (ARDOUR::ClockDeltaMode, primary_clock_delta_mode, "primary-clock-delta-mode", NoDelta)
 UI_CONFIG_VARIABLE (ARDOUR::ClockDeltaMode, secondary_clock_delta_mode, "secondary-clock-delta-mode", NoDelta)
 UI_CONFIG_VARIABLE (ARDOUR::samplecnt_t, clock_display_limit, "clock-display-limit", 359999) /* seconds; default 99h, 0 = unlimited */
-UI_CONFIG_VARIABLE (bool, show_track_meters, "show-track-meters", true)
+UI_CONFIG_VARIABLE (bool, show_track_meters, "show-track-meters", false)
 #ifdef __APPLE__
 UI_CONFIG_VARIABLE (bool, fastmeter_partial_exposure, "fastmeter-partial-exposure", false)
 #else
@@ -103,7 +103,7 @@ UI_CONFIG_VARIABLE (ARDOUR::VUMeterStandard, meter_vu_standard, "meter-vu-standa
 UI_CONFIG_VARIABLE (ARDOUR::MeterLineUp, meter_line_up_level, "meter-line-up-level", ARDOUR::MeteringLineUp18)
 UI_CONFIG_VARIABLE (ARDOUR::MeterLineUp, meter_line_up_din, "meter-line-up-din", ARDOUR::MeteringLineUp15)
 UI_CONFIG_VARIABLE (ARDOUR::InputMeterLayout, input_meter_layout, "input-meter-layout", ARDOUR::LayoutAutomatic)
-UI_CONFIG_VARIABLE (bool, input_meter_scopes, "input-meter-scopes", true)
+UI_CONFIG_VARIABLE (bool, input_meter_scopes, "input-meter-scopes", false)
 UI_CONFIG_VARIABLE (float, meter_peak, "meter-peak", 0.0f)
 UI_CONFIG_VARIABLE (bool, meter_style_led, "meter-style-led", false)
 UI_CONFIG_VARIABLE (bool, show_editor_meter, "show-editor-meter", false)
